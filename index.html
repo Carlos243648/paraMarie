@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minimalist Animated Cat</title>
+    <style>
+        /* --- CSS STYLES --- */
+        
+        /* Reset and Base Styles */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            /* Pleasant dark gradient background */
+            background: radial-gradient(circle at center, #1e1e2f 0%, #0b0b14 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', Courier, monospace;
+            overflow: hidden;
+        }
+
+        /* Canvas for starry background */
+        #star-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Main Container with Fade-In Effect */
+        .container {
+            position: relative;
+            z-index: 2;
+            opacity: 0;
+            animation: fadeIn 2s ease-in-out forwards;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+
+        /* SVG Cat Styles */
+        #cat-svg {
+            width: 350px;
+            height: 350px;
+            overflow: visible;
+            transition: transform 0.3s ease;
+            cursor: pointer;
+        }
+
+        /* Simple interaction: scale up slightly on hover */
+        #cat-svg:hover {
+            transform: scale(1.05);
+        }
+
+        /* Animations */
+        
+        /* 1. Breathing animation for the body */
+        #cat-body-group {
+            transform-origin: 200px 350px;
+            animation: breathe 4s ease-in-out infinite;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1, 1); }
+            50% { transform: scale(1.02, 0.98); }
+        }
+
+        /* 2. Tail wagging animation */
+        #tail {
+            transform-origin: 260px 300px;
+            animation: tailWag 5s ease-in-out infinite;
+        }
+
+        @keyframes tailWag {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(15deg); }
+        }
+
+        /* 3. Blinking animation for the eyes */
+        .eye {
+            transform-origin: center;
+            animation: blink 4.5s infinite;
+        }
+
+        @keyframes blink {
+            0%, 95%, 98%, 100% { transform: scaleY(1); }
+            96%, 99% { transform: scaleY(0.1); }
+        }
+
+        /* 4. Floating animation for the sign */
+        #sign-group {
+            transform-origin: 200px 270px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-6px) rotate(1deg); }
+        }
+
+        /* SVG Stroke Styles */
+        .stroke-main {
+            fill: none;
+            stroke: #f8f8f2;
+            stroke-width: 8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        
+        .fill-main {
+            fill: #1e1e2f;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Canvas for Background Stars -->
+    <canvas id="star-canvas"></canvas>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Minimalist SVG Cat -->
+        <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" id="cat-svg">
+            
+            <g id="cat-body-group">
+                <!-- Tail -->
+                <path id="tail" class="stroke-main" d="M 260 300 Q 360 330 340 200" />
+                
+                <!-- Back Legs -->
+                <path class="stroke-main" d="M 160 350 L 140 350 Q 130 350 130 330" />
+                <path class="stroke-main" d="M 240 350 L 260 350 Q 270 350 270 330" />
+
+                <!-- Body -->
+                <path class="stroke-main fill-main" d="M 150 340 L 150 220 Q 200 190 250 220 L 250 340" />
+                
+                <!-- Head -->
+                <circle cx="200" cy="150" r="65" class="stroke-main fill-main" />
+                
+                <!-- Ears -->
+                <polygon points="150,105 135,40 185,95" class="stroke-main fill-main" />
+                <polygon points="250,105 265,40 215,95" class="stroke-main fill-main" />
+                
+                <!-- Face features (grouped for mouse tracking) -->
+                <g id="face-features">
+                    <!-- Eyes -->
+                    <circle cx="175" cy="140" r="7" fill="#f8f8f2" class="eye" style="transform-origin: 175px 140px;" />
+                    <circle cx="225" cy="140" r="7" fill="#f8f8f2" class="eye" style="transform-origin: 225px 140px;" />
+                    
+                    <!-- Nose / Mouth -->
+                    <path d="M 195 160 Q 200 165 205 160" fill="none" stroke="#f8f8f2" stroke-width="4" stroke-linecap="round" />
+                    
+                    <!-- Whiskers -->
+                    <path d="M 135 140 L 105 135 M 135 150 L 105 150 M 135 160 L 105 165" fill="none" stroke="#f8f8f2" stroke-width="3" stroke-linecap="round" />
+                    <path d="M 265 140 L 295 135 M 265 150 L 295 150 M 265 160 L 295 165" fill="none" stroke="#f8f8f2" stroke-width="3" stroke-linecap="round" />
+                </g>
+            </g>
+
+            <!-- Sign and Front Arms -->
+            <g id="sign-group">
+                <!-- Sign Board -->
+                <rect x="-240" y="200" width="900" height="600" rx="0" fill="#07080a " stroke="#FF0000" stroke-width="6" />
+                
+                <!-- Customizable Text -->
+                <text id="sign-text" x="200" y="500" fill="#f8f8f2" font-size="18" font-weight="bold" text-anchor="middle" dominant-baseline="middle">
+                    Loading...
+                </text>
+                
+                <!-- Arms holding the sign -->
+                <path class="stroke-main" d="M 150 240 Q 120 230 100 260" />
+                <path class="stroke-main" d="M 250 240 Q 280 230 300 260" />
+                
+                <!-- Paws resting on the sign -->
+                <circle cx="100" cy="260" r="8" class="stroke-main fill-main" stroke-width="5" />
+                <circle cx="300" cy="260" r="8" class="stroke-main fill-main" stroke-width="5" />
+            </g>
+        </svg>
+    </div>
+
+    <script>
+        // ==========================================
+        // CONFIGURATION
+        // ==========================================
+        
+        // Modify this variable to change the text inside the sign!
+        const CUSTOM_MESSAGE = [
+  "Holi tontita. . . ",
+  "FELIZ CUMPLEAÑOS 🎂",
+
+  "te escribo esto para recordarte... lo muy importante que eres 💙",
+  "y lo orgulloso que estoy de ser tu amiko, y de que nunca te rindes...",
+  "se que es un pequeño detalle pero lo hago de corazon",
+  "espero que te guste...",
+
+    "A veces uno olvida lo valioso que es,",
+  "pero yo no lo olvido cuando se trata de personas importantes como vo,",
+  "tienes una forma especial de cambiar el ambiente,",
+  "y eso es muy interesante de ti",
+
+  "Aunque nunca te he escuchado decirlo,yo se que das lo mejor de ti,",
+  "y eso ya te hace alguien increible,",
+  "no necesitas ser perfecta para ser importante,",
+  "porque ya lo eres tal y como eres.",
+
+    "Y si algún día dudas de ti, recuerda este momento,",
+  "recuerda que alguien cree en ti sin condiciones. . .",
+  "aun que si seas tontita JSJJS",
+  
+  "Sin nada mas que decir, te deseo un muy buen feliz cumpleaños marie,",
+  "espero que la pases muy lindo en este tu dia jejee"
+];
+
+        // ==========================================
+        // INITIALIZATION & LOGIC
+        // ==========================================
+
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Set the custom message on the sign
+            const signTextElement = document.getElementById('sign-text');
+            if (signTextElement) {
+                signTextElement.innerHTML = "";
+
+const lineHeight = 20; // espacio entre líneas
+const totalHeight = CUSTOM_MESSAGE.length * lineHeight;
+
+// Ajuste para centrar verticalmente
+const startY = - (totalHeight / 2) + 10;
+
+CUSTOM_MESSAGE.forEach((line, index) => {
+    const tspan = document.createElementNS("http://www.w3.org/2000/svg", "tspan");
+    tspan.setAttribute("x", "200");
+    tspan.setAttribute("dy", index === 0 ? startY : lineHeight);
+    tspan.textContent = line;
+    signTextElement.appendChild(tspan);
+});
+            }
+
+            // 2. Interactive Face (Eyes follow the mouse slightly)
+            const faceFeatures = document.getElementById('face-features');
+            document.addEventListener('mousemove', (e) => {
+                // Calculate mouse position relative to the center of the screen
+                const x = (e.clientX / window.innerWidth - 0.5) * 12; // Max 6px movement left/right
+                const y = (e.clientY / window.innerHeight - 0.5) * 12; // Max 6px movement up/down
+                
+                // Apply subtle translation to the face features
+                faceFeatures.style.transform = `translate(${x}px, ${y}px)`;
+            });
+
+            // 3. Starry Background Canvas Animation
+            const canvas = document.getElementById('star-canvas');
+            const ctx = canvas.getContext('2d');
+            let width, height;
+            let stars = [];
+
+            // Initialize canvas size and generate stars
+            function initCanvas() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+                stars = [];
+                
+                // Create 100 random stars
+                for (let i = 0; i < 100; i++) {
+                    stars.push({
+                        x: Math.random() * width,
+                        y: Math.random() * height,
+                        radius: Math.random() * 1.5 + 0.5,
+                        opacity: Math.random(),
+                        speed: (Math.random() * 0.02) + 0.005
+                    });
+                }
+            }
+
+            // Animate the stars (twinkling effect)
+            function animateStars() {
+                ctx.clearRect(0, 0, width, height);
+                
+                stars.forEach(star => {
+                    // Update opacity for twinkling
+                    star.opacity += star.speed;
+                    if (star.opacity > 1 || star.opacity < 0) {
+                        star.speed = -star.speed; // Reverse fading direction
+                    }
+                    
+                    // Draw the star
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(248, 248, 242, ${Math.abs(star.opacity)})`;
+                    ctx.fill();
+                });
+                
+                requestAnimationFrame(animateStars);
+            }
+
+            // Handle window resize
+            window.addEventListener('resize', initCanvas);
+            
+            // Start canvas animations
+            initCanvas();
+            animateStars();
+        });
+    </script>
+
+<script id="dualite-canvas-overlay-v1">
+
+(function() {
+  if (window.__canvasOverlayInit) return;
+  window.__canvasOverlayInit = true;
+
+  try {
+
+  var enabled = false;
+  let hoveredEl = null;
+  let selectedEl = null;
+
+  function getSelector(el) {
+    if (el.id) return '#' + el.id;
+    let path = [];
+    while (el && el !== document.body && el !== document.documentElement) {
+      let tag = el.tagName.toLowerCase();
+      let sibling = el;
+      let nth = 1;
+      while (sibling.previousElementSibling) {
+        sibling = sibling.previousElementSibling;
+        if (sibling.tagName === el.tagName) nth++;
+      }
+      path.unshift(nth > 1 ? tag + ':nth-of-type(' + nth + ')' : tag);
+      el = el.parentElement;
+    }
+    return path.join(' > ');
+  }
+
+  function getRect(el) {
+    const r = el.getBoundingClientRect();
+    return { top: r.top, left: r.left, width: r.width, height: r.height };
+  }
+
+  function getComputedProps(el) {
+    var cs = window.getComputedStyle(el);
+    return {
+      tagName: el.tagName.toLowerCase(),
+      id: el.id || '',
+      className: (typeof el.className === 'string') ? el.className : '',
+      textContent: (el.childNodes.length === 1 && el.childNodes[0].nodeType === 3) ? (el.textContent || '').slice(0, 80) : '',
+      fontSize: cs.fontSize,
+      fontWeight: cs.fontWeight,
+      fontFamily: cs.fontFamily,
+      color: cs.color,
+      backgroundColor: cs.backgroundColor,
+      opacity: cs.opacity,
+      textAlign: cs.textAlign,
+      padding: cs.padding,
+      margin: cs.margin,
+      borderRadius: cs.borderRadius,
+      borderWidth: cs.borderWidth,
+      borderColor: cs.borderColor,
+      width: cs.width,
+      height: cs.height,
+      display: cs.display,
+    };
+  }
+
+  function parseDataDs(ds) {
+    var parts = ds.split(':');
+    if (parts.length < 3) return null;
+    var col = parseInt(parts[parts.length - 1], 10);
+    var line = parseInt(parts[parts.length - 2], 10);
+    var filePath = parts.slice(0, parts.length - 2).join(':');
+    if (!filePath || isNaN(line)) return null;
+    return { sourceFilePath: filePath, sourceLine: line, sourceColumn: isNaN(col) ? null : col };
+  }
+
+  function getDebugSource(el) {
+    var node = el;
+    while (node && node !== document.documentElement) {
+      if (node.getAttribute) {
+        var ds = node.getAttribute('data-ds');
+        if (ds) {
+          var parsed = parseDataDs(ds);
+          if (parsed) return parsed;
+        }
+      }
+      node = node.parentElement;
+    }
+
+    var workDir = '/home/project/';
+    function strip(f) {
+      if (!f) return '';
+      return f.startsWith(workDir) ? f.slice(workDir.length) : f;
+    }
+
+    try {
+      var vNode = el;
+      while (vNode && vNode !== document.documentElement) {
+        var vc = vNode.__vueParentComponent;
+        if (vc && vc.type && vc.type.__file) {
+          return { sourceFilePath: strip(vc.type.__file), sourceLine: null, sourceColumn: null };
+        }
+        vNode = vNode.parentElement;
+      }
+    } catch (err) {
+      console.warn('[canvas-overlay] Vue fallback error:', err);
+    }
+
+    return null;
+  }
+
+  function clearOverlayState() {
+    hoveredEl = null;
+    selectedEl = null;
+    window.parent.postMessage({ type: 'canvas-hover-clear' }, '*');
+  }
+
+  document.addEventListener('mousemove', function(e) {
+    if (!enabled) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if (!el || el === hoveredEl) return;
+    hoveredEl = el;
+    window.parent.postMessage({
+      type: 'canvas-hover',
+      rect: getRect(el),
+      selector: getSelector(el),
+    }, '*');
+  }, true);
+
+  document.addEventListener('click', function(e) {
+    if (!enabled) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    if (!el) return;
+    selectedEl = el;
+    var source = getDebugSource(el);
+    window.parent.postMessage({
+      type: 'canvas-select',
+      rect: getRect(el),
+      selector: getSelector(el),
+      props: getComputedProps(el),
+      source: source,
+    }, '*');
+  }, true);
+
+  var syncSelectRaf = 0;
+  function postSelectedRectIfAny() {
+    if (!selectedEl) return;
+    if (!selectedEl.isConnected) {
+      selectedEl = null;
+      return;
+    }
+    window.parent.postMessage({
+      type: 'canvas-select-rect',
+      rect: getRect(selectedEl),
+    }, '*');
+  }
+  function scheduleSelectedRectSync() {
+    if (!enabled) return;
+    if (!selectedEl) return;
+    if (syncSelectRaf) return;
+    syncSelectRaf = requestAnimationFrame(function() {
+      syncSelectRaf = 0;
+      postSelectedRectIfAny();
+    });
+  }
+  window.addEventListener('scroll', scheduleSelectedRectSync, true);
+  window.addEventListener('resize', scheduleSelectedRectSync);
+
+  document.addEventListener('mouseleave', function() {
+    if (!enabled) return;
+    hoveredEl = null;
+    window.parent.postMessage({ type: 'canvas-hover-clear' }, '*');
+  });
+
+  window.addEventListener('message', function(e) {
+    if (e.source !== window.parent) return;
+    if (!e.data) return;
+    if (e.data.type === 'canvas-enable') {
+      enabled = true;
+    } else if (e.data.type === 'canvas-disable') {
+      enabled = false;
+      clearOverlayState();
+    } else if (e.data.type === 'canvas-deselect') {
+      selectedEl = null;
+    }
+  });
+
+  window.parent.postMessage({ type: 'canvas-overlay-ready' }, '*');
+
+  } catch (err) {
+    window.parent.postMessage({ type: 'canvas-overlay-error', message: String(err) }, '*');
+  }
+})();
+
+</script>
+</body>
+</html>
